@@ -1,0 +1,8 @@
+2024-05-01T10:00:05Z boot ok
+2024-05-01T10:01:12Z auth ok user=ana
+2024-05-01T10:03:44Z auth fail user=bo
+2024-05-01T10:05:00Z audit start
+2024-05-01T10:07:30Z audit done
+2024-05-01T10:09:59Z auth ok user=cy
+2024-05-01T10:12:00Z shutdown
+no timestamp line
