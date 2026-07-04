@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=../lib/slice.sh
+source "$SCRIPT_DIR/../lib/slice.sh"
+
+file=""
+from=""
+to=""
+keep_unparsed=0
+summary=0
+
+while (($# > 0)); do
+  case "$1" in
+    -f|--file)
+      [[ $# -ge 2 ]] || logslice_die "missing value for $1"
+      file="$2"
+      shift 2
+      ;;
+    --from)
+      [[ $# -ge 2 ]] || logslice_die "missing value for $1"
+      from="$2"
+      shift 2
+      ;;
+    --to)
+      [[ $# -ge 2 ]] || logslice_die "missing value for $1"
+      to="$2"
+      shift 2
+      ;;
+    --keep-unparsed)
+      keep_unparsed=1
+      shift
+      ;;
+    --summary)
+      summary=1
+      shift
+      ;;
+    -h|--help)
+      logslice_usage
+      exit 0
+      ;;
+    *)
+      logslice_die "unknown argument: $1"
+      ;;
+  esac
+done
+
+logslice_validate_file "$file"
+if [[ -n "$from" ]]; then
+  logslice_validate_timestamp "$from" "--from"
+fi
+if [[ -n "$to" ]]; then
+  logslice_validate_timestamp "$to" "--to"
+fi
+if [[ -z "$from" && -z "$to" ]]; then
+  logslice_die "provide --from and/or --to"
+fi
+
+if [[ "$summary" -eq 1 ]]; then
+  logslice_summary "$file" "$from" "$to" "$keep_unparsed"
+else
+  logslice_filter "$file" "$from" "$to" "$keep_unparsed"
+fi
